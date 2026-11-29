@@ -1,21 +1,20 @@
 using BootcampCLTNoviembre.Domain.Products;
+using Microsoft.EntityFrameworkCore;
 
 namespace BootcampCLTNoviembre.Infrastructure.Persistence;
 
-/// <summary>Obtiene y guarda entidades del lado de escritura.</summary>
-internal sealed class ProductRepository(InMemoryProducts data) : IProductRepository
+/// <summary>Lado de escritura: entidades con tracking para que EF detecte los cambios del agregado.</summary>
+internal sealed class ProductRepository(AppDbContext db) : IProductRepository
 {
     public Task<Product?> GetByIdAsync(int id, CancellationToken ct = default)
-        => Task.FromResult(data.Items.GetValueOrDefault(id));
+        => db.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
 
+    // Se traduce a: lower(name) = lower(@name)
     public Task<bool> ExistsByNameAsync(string name, int? excludeId = null, CancellationToken ct = default)
-        => Task.FromResult(data.Items.Values.Any(product =>
-            product.Id != excludeId &&
-            string.Equals(product.Name, name, StringComparison.OrdinalIgnoreCase)));
+        => db.Products.AnyAsync(
+            p => p.Name.ToLower() == name.ToLower() && (excludeId == null || p.Id != excludeId), ct);
 
-    public int NextId() => data.NextId();
+    public void Add(Product product) => db.Products.Add(product);
 
-    public void Add(Product product) => data.Items.Add(product.Id, product);
-
-    public void Remove(Product product) => data.Items.Remove(product.Id);
+    public void Remove(Product product) => db.Products.Remove(product);
 }

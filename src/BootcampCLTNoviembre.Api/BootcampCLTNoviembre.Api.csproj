@@ -2,6 +2,7 @@
   <!-- Presentacion (Minimal API) + Composition Root: el unico lugar que conoce todas las capas para cablear DI. -->
   <PropertyGroup>
     <RootNamespace>BootcampCLTNoviembre.Api</RootNamespace>
+    <UserSecretsId>505ec921-9762-4c8e-977c-15d9f7b9ed73</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

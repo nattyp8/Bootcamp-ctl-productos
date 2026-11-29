@@ -12,9 +12,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Registra los casos de uso y sus implementaciones de almacenamiento.
+// Composition Root: Application (mediator, handlers, validadores) + Infrastructure (EF Core + PostgreSQL)
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 
 var app = builder.Build();

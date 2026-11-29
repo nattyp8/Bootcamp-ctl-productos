@@ -1,31 +1,36 @@
 using BootcampCLTNoviembre.Application.Abstractions.Data;
 using BootcampCLTNoviembre.Application.Products;
-using BootcampCLTNoviembre.Domain.Products;
 using BootcampCLTNoviembre.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace BootcampCLTNoviembre.Infrastructure.ReadModels;
 
-/// <summary>Devuelve copias de los datos para las consultas.</summary>
-internal sealed class ProductsReadStore(InMemoryProducts data) : IProductsReadStore
+/// <summary>
+/// Lado de LECTURA: proyecciones directas a DTO, sin tracking y sin pasar por el agregado.
+/// EF genera un SELECT solo con las columnas necesarias. En produccion podria apuntar a una
+/// replica de lectura de PostgreSQL o usar Dapper con SQL propio.
+/// </summary>
+internal sealed class ProductsReadStore(AppDbContext db) : IProductsReadStore
 {
     public Task<ProductResponse?> GetByIdAsync(int id, CancellationToken ct = default)
-    {
-        ProductResponse? response = data.Items.TryGetValue(id, out var product) ? ToResponse(product) : null;
-        return Task.FromResult(response);
-    }
+        => db.Products.AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new ProductResponse(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CreatedAt, p.UpdatedAt))
+            .FirstOrDefaultAsync(ct);
 
-    public Task<IReadOnlyList<ProductResponse>> ListAsync(string? search, CancellationToken ct = default)
+    public async Task<IReadOnlyList<ProductResponse>> ListAsync(string? search, CancellationToken ct = default)
     {
-        var term = search?.Trim() ?? string.Empty;
-        IReadOnlyList<ProductResponse> response = data.Items.Values
-            .Where(product => product.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(product => product.Id)
-            .Select(ToResponse)
-            .ToArray();
-        return Task.FromResult(response);
-    }
+        var query = db.Products.AsNoTracking();
 
-    private static ProductResponse ToResponse(Product product) => new(
-        product.Id, product.Name, product.Description, product.Price,
-        product.Stock, product.CreatedAt, product.UpdatedAt);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(p => p.Name.ToLower().Contains(term)); // parametrizado: sin inyeccion SQL
+        }
+
+        return await query
+            .OrderBy(p => p.Id)
+            .Select(p => new ProductResponse(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CreatedAt, p.UpdatedAt))
+            .ToListAsync(ct);
+    }
 }

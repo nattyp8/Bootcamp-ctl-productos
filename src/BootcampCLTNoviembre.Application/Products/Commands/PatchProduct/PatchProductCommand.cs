@@ -28,6 +28,7 @@ internal sealed class PatchProductCommandValidator : AbstractValidator<PatchProd
 
 internal sealed class PatchProductCommandHandler(
     IProductRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<PatchProductCommand, ProductResponse>
 {
     public async Task<ProductResponse> Handle(PatchProductCommand command, CancellationToken ct)
@@ -44,6 +45,8 @@ internal sealed class PatchProductCommandHandler(
             command.Price ?? product.Price,
             command.Stock ?? product.Stock,
             timeProvider.GetUtcNow().UtcDateTime);
+
+        await unitOfWork.SaveChangesAsync(ct);
 
         return product.ToResponse();
     }

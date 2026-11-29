@@ -11,7 +11,12 @@ public interface IProductRepository
     /// <summary>Indica si ya existe otro producto con ese nombre (sin distinguir mayusculas).</summary>
     Task<bool> ExistsByNameAsync(string name, int? excludeId = null, CancellationToken ct = default);
 
-    int NextId();
     void Add(Product product);
     void Remove(Product product);
+}
+
+/// <summary>Confirma los cambios del comando como una unidad (una transaccion en PostgreSQL).</summary>
+public interface IUnitOfWork
+{
+    Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

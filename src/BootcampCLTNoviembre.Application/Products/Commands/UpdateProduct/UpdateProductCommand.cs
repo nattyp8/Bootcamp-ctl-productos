@@ -23,6 +23,7 @@ internal sealed class UpdateProductCommandValidator : AbstractValidator<UpdatePr
 
 internal sealed class UpdateProductCommandHandler(
     IProductRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateProductCommand, ProductResponse>
 {
     public async Task<ProductResponse> Handle(UpdateProductCommand command, CancellationToken ct)
@@ -33,6 +34,8 @@ internal sealed class UpdateProductCommandHandler(
 
         product.Update(command.Name, command.Description, command.Price, command.Stock,
             timeProvider.GetUtcNow().UtcDateTime);
+
+        await unitOfWork.SaveChangesAsync(ct); // EF detecta los cambios (tracking) y genera el UPDATE
 
         return product.ToResponse();
     }

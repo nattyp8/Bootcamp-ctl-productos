@@ -1,15 +1,19 @@
 
 namespace BootcampCLTNoviembre.Domain.Products;
 
-/// <summary>Entidad que protege las reglas al crear o editar un producto.</summary>
+/// <summary>
+/// Agregado raiz. Modelo rico: el estado solo cambia a traves de metodos que protegen las invariantes.
+/// No conoce EF Core, PostgreSQL ni HTTP: el mapeo a la tabla "products" vive en Infrastructure.
+/// </summary>
 public sealed class Product
 {
     public const int NameMaxLength = 150;
     public const int DescriptionMaxLength = 500;
 
-    private Product() { }
+    private Product() { } // Requerido por el ORM
 
-    public int Id { get; private init; }
+    /// <summary>Lo genera PostgreSQL (columna IDENTITY) al insertar; EF Core lo asigna tras SaveChanges.</summary>
+    public int Id { get; private set; }
     public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
     public decimal Price { get; private set; }
@@ -17,9 +21,9 @@ public sealed class Product
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    public static Product Create(int id, string name, string? description, decimal price, int stock, DateTime now)
+    public static Product Create(string name, string? description, decimal price, int stock, DateTime now)
     {
-        var product = new Product { Id = id, CreatedAt = now };
+        var product = new Product { CreatedAt = now };
         product.SetData(name, description, price, stock);
         return product;
     }

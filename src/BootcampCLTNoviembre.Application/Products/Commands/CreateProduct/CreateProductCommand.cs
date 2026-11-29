@@ -21,6 +21,7 @@ internal sealed class CreateProductCommandValidator : AbstractValidator<CreatePr
 
 internal sealed class CreateProductCommandHandler(
     IProductRepository repository,
+    IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateProductCommand, ProductResponse>
 {
     public async Task<ProductResponse> Handle(CreateProductCommand command, CancellationToken ct)
@@ -28,10 +29,11 @@ internal sealed class CreateProductCommandHandler(
         await repository.EnsureUniqueNameAsync(command.Name, excludeId: null, ct);
 
         var product = Product.Create(
-            repository.NextId(), command.Name, command.Description, command.Price, command.Stock,
+            command.Name, command.Description, command.Price, command.Stock,
             timeProvider.GetUtcNow().UtcDateTime);
 
         repository.Add(product);
+        await unitOfWork.SaveChangesAsync(ct); // INSERT ... Retorna el id (IDENTITY de PostgreSQL)
 
         return product.ToResponse();
     }
