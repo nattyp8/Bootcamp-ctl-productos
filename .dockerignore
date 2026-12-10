@@ -1,0 +1,4 @@
+if (-not (Test-Path .dockerignore)) { New-Item -ItemType File .dockerignore }
+notepad .dockerignore
+**/bin
+**/obj
