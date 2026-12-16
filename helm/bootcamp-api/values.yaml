@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: nattty403/bootcamp-clt-api
-  tag: "1.1"
+  tag: "1.2"
   pullPolicy: IfNotPresent
 
 service:
@@ -19,6 +19,13 @@ configMap:
   loggingDefault: Information
   loggingMicrosoftAspNetCore: Warning
   minimumStock: "3"
+
+  serilogMinimumLevel: Debug
+  serilogMicrosoftAspNetCore: Warning
+  serilogEntityFrameworkCore: Warning
+  serilogSystem: Warning
+
+  seqServerUrl: http://seq.logging.svc.cluster.local:5341
 
 # El Deployment siempre referencia este nombre. De forma predeterminada, el
 # Secret se crea fuera de Helm para no versionar credenciales.
