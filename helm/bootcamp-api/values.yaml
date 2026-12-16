@@ -29,10 +29,11 @@ configMap:
 
 # El Deployment siempre referencia este nombre. De forma predeterminada, el
 # Secret se crea fuera de Helm para no versionar credenciales.
+# Credenciales de PostgreSQL proporcionadas durante el despliegue.
 secret:
   name: bootcamp-api-secret
-  create: true
-  connectionString: "Host=host.minikube.internal;Port=5432;Database=bootcamp_db;Username=bootcamp_user;Password=Bootcamp#2026"
+  create: false
+  connectionString: ""
   # connectionString: "Host=...;Password=..."
 
 resources:

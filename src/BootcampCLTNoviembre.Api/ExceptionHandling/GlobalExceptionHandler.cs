@@ -31,8 +31,8 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             BadHttpRequestException bad => new ProblemDetails
             {
                 Status = bad.StatusCode,
-                Title = "Solicitud invalida",
-                Detail = bad.Message
+                Title = "Solicitud inválida",
+                Detail = "La solicitud contiene datos incorrectos o un formato no válido."
             },
             NotFoundException => new ProblemDetails
             {

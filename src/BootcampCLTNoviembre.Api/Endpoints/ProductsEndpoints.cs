@@ -21,7 +21,10 @@ public static class ProductsEndpoints
 {
     public static IEndpointRouteBuilder MapProductsEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/v1/api/products").WithTags("Products");
+        var group = app.MapGroup("/v1/api/products")
+            .WithTags("Products")
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         // ---------- Queries ----------
         group.MapGet("/", async (string? search, ISender sender, CancellationToken ct)
