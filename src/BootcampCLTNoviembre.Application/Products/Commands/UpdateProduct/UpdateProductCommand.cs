@@ -2,6 +2,7 @@ using BootcampCLTNoviembre.Application.Abstractions.Messaging;
 using BootcampCLTNoviembre.Application.Common;
 using BootcampCLTNoviembre.Domain.Products;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace BootcampCLTNoviembre.Application.Products.Commands.UpdateProduct;
 
@@ -24,7 +25,8 @@ internal sealed class UpdateProductCommandValidator : AbstractValidator<UpdatePr
 internal sealed class UpdateProductCommandHandler(
     IProductRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : ICommandHandler<UpdateProductCommand, ProductResponse>
+    TimeProvider timeProvider,
+    ILogger<UpdateProductCommandHandler> logger) : ICommandHandler<UpdateProductCommand, ProductResponse>
 {
     public async Task<ProductResponse> Handle(UpdateProductCommand command, CancellationToken ct)
     {
@@ -36,6 +38,8 @@ internal sealed class UpdateProductCommandHandler(
             timeProvider.GetUtcNow().UtcDateTime);
 
         await unitOfWork.SaveChangesAsync(ct); // EF detecta los cambios (tracking) y genera el UPDATE
+        logger.LogInformation("Producto actualizado {ProductId} {ProductName} (stock {Stock}, precio {Price})",
+            product.Id, product.Name, product.Stock, product.Price);
 
         return product.ToResponse();
     }

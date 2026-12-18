@@ -2,6 +2,7 @@ using BootcampCLTNoviembre.Application.Abstractions.Messaging;
 using BootcampCLTNoviembre.Application.Common;
 using BootcampCLTNoviembre.Domain.Products;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace BootcampCLTNoviembre.Application.Products.Commands.PatchProduct;
 
@@ -26,13 +27,14 @@ internal sealed class PatchProductCommandValidator : AbstractValidator<PatchProd
             .ValidStock(settings.MinimumStock)
             .OverridePropertyName("Stock")
             .When(x => x.Stock is not null);
-        }
+    }
 }
 
 internal sealed class PatchProductCommandHandler(
     IProductRepository repository,
     IUnitOfWork unitOfWork,
-    TimeProvider timeProvider) : ICommandHandler<PatchProductCommand, ProductResponse>
+    TimeProvider timeProvider,
+    ILogger<PatchProductCommandHandler> logger) : ICommandHandler<PatchProductCommand, ProductResponse>
 {
     public async Task<ProductResponse> Handle(PatchProductCommand command, CancellationToken ct)
     {
@@ -50,6 +52,7 @@ internal sealed class PatchProductCommandHandler(
             timeProvider.GetUtcNow().UtcDateTime);
 
         await unitOfWork.SaveChangesAsync(ct);
+        logger.LogInformation("Producto modificado parcialmente {ProductId} {ProductName}", product.Id, product.Name);
 
         return product.ToResponse();
     }
