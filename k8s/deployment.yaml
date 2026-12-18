@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: bootcamp-api
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: bootcamp-api
@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: nattty403/bootcamp-clt-api:1.0
+          image: nattty403/bootcamp-clt-api:1.2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -27,6 +27,24 @@ spec:
                 name: bootcamp-api-config
             - secretRef:
                 name: bootcamp-api-secret
+          # Downward API: identifica al pod en cada log de Seq (PodName, PodNamespace, NodeName, PodIp)
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
           startupProbe:
             tcpSocket:
               port: http

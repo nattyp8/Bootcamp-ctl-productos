@@ -7,6 +7,12 @@ metadata:
 data:
   ASPNETCORE_ENVIRONMENT: Development
   ASPNETCORE_HTTP_PORTS: "9090"
-  Logging__LogLevel__Default: Information
-  Logging__LogLevel__Microsoft.AspNetCore: Warning
-
+  # Regla de negocio: stock minimo en POST, PUT y PATCH
+  ProductSettings__MinimumStock: "3"
+  # Serilog: nivel minimo y overrides
+  Serilog__MinimumLevel__Default: Debug
+  Serilog__MinimumLevel__Override__Microsoft.AspNetCore: Warning
+  Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore: Warning
+  Serilog__MinimumLevel__Override__System: Warning
+  # Seq (servicio interno del namespace "logging", ver k8s/seq/)
+  Seq__ServerUrl: http://seq.logging.svc.cluster.local:5341
