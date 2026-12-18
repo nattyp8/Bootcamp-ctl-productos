@@ -2,7 +2,6 @@
 using BootcampCLTNoviembre.Domain.Products;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using System.Reflection.Emit;
 
 namespace BootcampCLTNoviembre.Infrastructure.Persistence;
 

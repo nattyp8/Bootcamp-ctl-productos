@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Almacenamiento en memoria. Implementa los contratos de Domain y Application. -->
+	<!-- Persistencia con EF Core y PostgreSQL. Implementa los contratos de Domain y Application. -->
   <ItemGroup>
 	  <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <ProjectReference Include="..\BootcampCLTNoviembre.Application\BootcampCLTNoviembre.Application.csproj" />

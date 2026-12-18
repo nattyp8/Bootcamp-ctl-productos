@@ -16,8 +16,6 @@ configMap:
   name: bootcamp-api-config
   aspnetcoreEnvironment: Development
   aspnetcoreHttpPorts: "9090"
-  loggingDefault: Information
-  loggingMicrosoftAspNetCore: Warning
   minimumStock: "3"
 
   serilogMinimumLevel: Debug
